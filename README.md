@@ -66,6 +66,8 @@ With the local server running, `node tests/live-smoke.mjs` exercises the actual 
 
 Unit tests exercise missing answers, exclusion rules, age boundaries, corrections, confirmation, and actual Hindi PDF generation. Browser and live checks use fictional profiles. Human microphone and ambient-noise results should be reported separately from synthetic-audio checks.
 
+On 27 November, the user confirmed that the physical PC microphone and spoken Hindi reply both work. Ambient-noise performance has not been established.
+
 Free-tier limits can interrupt speech or understanding. Errors retain the confirmed conversation and allow a retry. This prototype binds to localhost and has no multi-user authentication or shared-session persistence.
 
 The bundled Geist and Noto Sans Devanagari fonts retain their SIL Open Font License notices in `public/fonts`.
