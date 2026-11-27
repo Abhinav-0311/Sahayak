@@ -1,0 +1,8 @@
+.env.local
+node_modules/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+.superpowers/
+test-results/
