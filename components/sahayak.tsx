@@ -45,7 +45,7 @@ export default function Sahayak() {
   const speechEpoch = useRef(0);
   const busy = useRef(false);
   const speechCache = useRef(new Map<string, Blob>());
-  const bottom = useRef<HTMLDivElement | null>(null);
+  const conversation = useRef<HTMLDivElement | null>(null);
   const voices = useRef<SpeechSynthesisVoice[]>([]);
   const audioRecording = phase === "recording";
   const waiting = phase === "processing" || phase === "requesting";
@@ -93,8 +93,10 @@ export default function Sahayak() {
   }, []);
 
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "instant", block: "nearest" });
-  }, [messages, error]);
+    if (conversation.current) {
+      conversation.current.scrollTop = conversation.current.scrollHeight;
+    }
+  }, [messages]);
 
   async function speak(reply: string) {
     stopSpeech();
@@ -408,11 +410,11 @@ export default function Sahayak() {
   }
 
   const phaseText = {
-    idle: "अपनी गति से बात करें",
+    idle: "माइक्रोफ़ोन बंद है",
     requesting: "माइक्रोफ़ोन खुल रहा है…",
-    recording: `सुन रहा हूँ · ${seconds}s / 45s`,
+    recording: "सुन रहा हूँ",
     processing: "आपकी बात समझ रहा हूँ…",
-    speaking: "जवाब सुनिए · बीच में बोल सकते हैं",
+    speaking: "सहायक बोल रहा है",
   }[phase];
 
   return (
@@ -427,89 +429,28 @@ export default function Sahayak() {
           </span>
         </a>
         <div className="header-context">
-          <span className="live-dot" />
-          मध्य प्रदेश <span className="context-divider">/</span> हिंदी + Hinglish
+          मध्य प्रदेश <span aria-hidden="true">·</span> हिंदी / हिंग्लिश
         </div>
         <button
           className="text-button clear-button"
           onClick={clearConversation}
           disabled={!messages.length && !profileKeys.length && phase === "idle"}
         >
-          नई बातचीत <span aria-hidden="true">↗</span>
+          नई बातचीत
         </button>
       </header>
 
       <main>
-        <div className="page-intro">
-          <p className="eyebrow">आपकी बात से, आपकी मदद तक</p>
-          <h1>
-            अपनी बात कहिए।
-            <br />
-            <span>अगला कदम जानिए।</span>
-          </h1>
-          <p className="intro-description">
-            सरकारी योजनाओं की शर्तें और तैयारी समझें।
-            <br className="mobile-break" /> एक आसान बातचीत में, हिंदी में।
-          </p>
-        </div>
-
         <div className="workspace">
           <section
             className="conversation-panel"
             aria-label="योजना सहायक से बातचीत"
           >
-            <div className="panel-heading">
-              <div className="assistant-identity">
-                <span className="assistant-avatar" aria-hidden="true">
-                  स
-                </span>
-                <div>
-                  <h2>आपका सहायक</h2>
-                  <p>बोलें, पूछें, और कभी भी सुधारें</p>
-                </div>
-              </div>
-              <span className="private-note">बातचीत इस सत्र तक</span>
-            </div>
-            <div
-              className={`conversation ${messages.length ? "has-messages" : ""}`}
-              role="log"
-              aria-label="बातचीत के संदेश"
-              aria-live="polite"
-              aria-relevant="additions"
-            >
-              {!messages.length ? (
-                <div className="welcome-message">
-                  <div className="welcome-symbol" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                  <h3>नमस्ते, मैं सुन रहा हूँ।</h3>
-                  <p>{greeting}</p>
-                  <button
-                    className="text-button listen-button"
-                    onClick={() => void speak(greeting)}
-                    disabled={waiting || audioRecording}
-                  >
-                    नमस्ते सुनें <span aria-hidden="true">↗</span>
-                  </button>
-                </div>
-              ) : (
-                messages.map((message, index) => (
-                  <article
-                    key={index}
-                    className={`message message-${message.role}`}
-                  >
-                    <p className="message-author">
-                      {message.role === "user" ? "आपने कहा" : "सहायक"}
-                    </p>
-                    <p>{message.text}</p>
-                  </article>
-                ))
-              )}
-              <div ref={bottom} />
+            <div className="page-intro">
+              <h1>सरकारी योजना में मदद चाहिए?</h1>
+              <p className="intro-description">
+                अपनी उम्र और ज़रूरत हिंदी या हिंग्लिश में बताएँ।
+              </p>
             </div>
 
             <div className="composer">
@@ -517,8 +458,17 @@ export default function Sahayak() {
                 className={`phase-label ${audioRecording ? "is-recording" : ""}`}
                 role="status"
               >
-                <span className={waiting ? "spinner" : "status-dot"} />
+                <span className="voice-mark" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
                 {phaseText}
+                {audioRecording && (
+                  <span aria-hidden="true">· {seconds} / 45 सेकंड</span>
+                )}
               </p>
               {error && (
                 <div className="error-message" role="alert">
@@ -531,7 +481,7 @@ export default function Sahayak() {
                       }
                       disabled={waiting || audioRecording}
                     >
-                      फिर कोशिश करें ↗
+                      फिर कोशिश करें
                     </button>
                   )}
                 </div>
@@ -554,10 +504,13 @@ export default function Sahayak() {
                     audioRecording ? "रिकॉर्डिंग रोकें और भेजें" : "बोलना शुरू करें"
                   }
                 >
-                  <span
-                    className={audioRecording ? "stop-icon" : "microphone-icon"}
-                    aria-hidden="true"
-                  />
+                  <span className="mic-emblem" aria-hidden="true">
+                    <span
+                      className={
+                        audioRecording ? "stop-icon" : "microphone-icon"
+                      }
+                    />
+                  </span>
                   {audioRecording
                     ? "बात पूरी · भेजें"
                     : waiting
@@ -623,8 +576,45 @@ export default function Sahayak() {
                     </button>
                   )
                 )}
-                <span>“दोबारा बोलो” या “पता नहीं” कह सकते हैं</span>
+                {messages.length > 0 && (
+                  <span>“दोबारा बोलो” या “पता नहीं” कह सकते हैं</span>
+                )}
               </div>
+            </div>
+
+            {!messages.length && (
+              <div className="voice-example">
+                <p className="example-label">ऐसे शुरू करें</p>
+                <p>“मैं मध्य प्रदेश से हूँ। मेरी उम्र 62 साल है। पेंशन के बारे में जानना है।”</p>
+                <button
+                  className="text-button listen-button"
+                  onClick={() => void speak(greeting)}
+                  disabled={waiting || audioRecording || phase === "speaking"}
+                >
+                  सवाल सुनें
+                </button>
+              </div>
+            )}
+
+            <div
+              className="conversation"
+              ref={conversation}
+              role="log"
+              aria-label="बातचीत के संदेश"
+              aria-live="polite"
+              aria-relevant="additions"
+            >
+              {messages.map((message, index) => (
+                <article
+                  key={index}
+                  className={`message message-${message.role}`}
+                >
+                  <p className="message-author">
+                    {message.role === "user" ? "आपने कहा" : "सहायक"}
+                  </p>
+                  <p>{message.text}</p>
+                </article>
+              ))}
             </div>
           </section>
 
@@ -654,16 +644,14 @@ export default function Sahayak() {
                 </>
               ) : (
                 <p className="empty-profile">
-                  आप जो बताएँगे, वह यहाँ दिखेगा।
-                  <br />
-                  हर बात बोलकर सुधार सकते हैं।
+                  आपकी उम्र, राज्य और बाकी जवाब यहाँ दिखेंगे।
                 </p>
               )}
             </section>
 
             <section className="schemes-section">
               <div className="section-heading">
-                <h2>इन योजनाओं से शुरू करें</h2>
+                <h2>उपलब्ध योजनाएँ</h2>
               </div>
               <div className="scheme-list">
                 {schemes.map((scheme) => {
@@ -685,12 +673,9 @@ export default function Sahayak() {
                       key={scheme.id}
                     >
                       <div className="scheme-card-top">
-                        <span className="scheme-category">
-                          {scheme.category}
-                        </span>
+                        <h3>{scheme.name}</h3>
                         <span className="scheme-benefit">{scheme.benefit}</span>
                       </div>
-                      <h3>{scheme.name}</h3>
                       <p className="scheme-description">{scheme.description}</p>
                       <div
                         className={`scheme-status status-${status || "unknown"}`}
@@ -721,7 +706,7 @@ export default function Sahayak() {
                             })
                           }
                         >
-                          इसकी जानकारी लें <span aria-hidden="true">↗</span>
+                          इसकी जानकारी लें <span aria-hidden="true">›</span>
                         </button>
                         <a
                           className="source-link"
@@ -741,10 +726,7 @@ export default function Sahayak() {
 
             {ready && selectedScheme && (
               <section className="summary-section">
-                <span className="summary-check" aria-hidden="true">
-                  ✓
-                </span>
-                <h2>आपका अगला कदम तैयार है।</h2>
+                <h2>आपकी तैयारी सूची</h2>
                 <p>
                   {selectedScheme.name} की दस्तावेज़ सूची और आधिकारिक निर्देश साथ ले
                   जाएँ।

@@ -2,9 +2,11 @@
 
 Hindi and Hinglish voice conversations that help older adults in Madhya Pradesh prepare for government scheme applications.
 
+[Watch the Round 2 voice demo](https://youtu.be/g5j4Vt8qNKs)
+
 ## Run on a Windows PC
 
-Requires Node.js 20.9 or newer and Chrome or Edge. Tested with Node 24 and Edge.
+Use Node.js 24 and Chrome or Edge.
 
 ```powershell
 npm ci
@@ -62,11 +64,7 @@ npm run typecheck
 npm run build
 ```
 
-With the local server running, `node tests/live-smoke.mjs` exercises the actual Gemini text and synthetic Hindi audio flow and creates the audio fixture. Then `node tests/browser-smoke.mjs` uses that fixture as a headless Edge microphone and checks the actual UI, download, correction, and connection retry. `node tests/browser-races.mjs` uses controlled fixtures to reproduce export and recorder concurrency failures without provider requests.
-
-Unit tests exercise missing answers, exclusion rules, age boundaries, corrections, confirmation, and actual Hindi PDF generation. Browser and live checks use fictional profiles. Human microphone and ambient-noise results should be reported separately from synthetic-audio checks.
-
-On 27 November, the user confirmed that the physical PC microphone and spoken Hindi reply both work. Ambient-noise performance has not been established.
+The tests cover missing answers, exclusion rules, age boundaries, corrections, confirmation, and Hindi PDF generation. The recording demonstrates the voice flow with a fictional applicant.
 
 Free-tier limits can interrupt speech or understanding. Errors retain the confirmed conversation and allow a retry. This prototype binds to localhost and has no multi-user authentication or shared-session persistence.
 
