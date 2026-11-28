@@ -31,6 +31,15 @@ Open http://127.0.0.1:3000. Allow microphone access. Click **बोलना श
 
 For a production run, use `npm run build` and `npm start`.
 
+## Try the pension voice walkthrough
+
+Use a fictional applicant. For each spoken turn, click **बोलना शुरू करें**, speak, and click **बात पूरी · भेजें**. Wait for the Hindi reply before starting the next turn.
+
+1. Say **“मैं मध्य प्रदेश के सीहोर से हूँ। मेरी उम्र साठ नहीं, बासठ साल है। मुझे वृद्धावस्था पेंशन की जानकारी चाहिए।”** Check that **आपकी जानकारी** shows age **62** and that the app reads back the corrected age.
+2. Say **“हाँ, सही है।”** When the app asks about the BPL list, say **“हाँ, मेरे परिवार का नाम सरकारी बीपीएल सूची में है।”** Confirm the read-back with **“हाँ, सही है।”**
+3. Look for **संभावित मेल** on the pension result. Listen to the first document requirement. Say **“अगला”** to hear the next one.
+4. Click **तैयारी सूची डाउनलोड करें** and open `sahayak-preparation.pdf`. Check the confirmed age, the document checklist, and the official application instructions.
+
 ## What works
 
 - Recorded Hindi/Hinglish audio goes to Gemini for transcription, explicit fact extraction, corrections, and intent.
