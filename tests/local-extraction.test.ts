@@ -48,3 +48,10 @@ test("local extraction interprets contextual answers and preserves uncertainty",
   assert.deepEqual(extractLocally(initial, "MP se hoon, meri age sixty-two hai.").patch,
     { state: "Madhya Pradesh", age: 62 });
 });
+
+test("local extraction handles spoken fixture spelling and keeps negation in its own clause", () => {
+  const transcript = "मैं मद्द्य प्रदेश से हूं, मेरी उम्रर सार्ट नहीं बासध साल है, मेरे परिवार का नाम भी पील सुची में है, मुझे व्रिद्धानस्ता पैंशन की जानकारी चाहीे.";
+  const result = extractLocally(initial, transcript);
+  assert.deepEqual(result.patch, { state: "Madhya Pradesh", age: 62, bpl: true });
+  assert.equal(result.scheme, "pension");
+});

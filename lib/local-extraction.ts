@@ -19,7 +19,7 @@ for (const [index, ten] of tens.entries()) {
 for (const [word, value] of Object.entries({
   saath: 60, saathh: 60, sath: 60, iksath: 61, basath: 62, baasath: 62,
   baasatth: 62, tirsath: 63, unsath: 59, उनसठ: 59, उन्सठ: 59, बासट: 62,
-  उनसट: 59, पांच: 5, छः: 6,
+  उनसट: 59, बासध: 62, पांच: 5, छः: 6,
 })) numbers.set(word.normalize(), value);
 
 const yes = /^(?:हाँ|हां|हा|जी|सही है|सही|yes|haan|han|ha|ji|sahi hai|correct|जी हाँ|जी हां|हाँ सही है|हां सही है|yes correct|बिल्कुल सही|जी सही है)$/u;
@@ -28,7 +28,7 @@ const unknown = /पता नह[ीं]+|मालूम नह[ीं]+|न�
 const denied = /(?:^| )(?:नहीं|नही|नहिं|nahi|nahin|not|no)(?: |$)/u;
 const pension = /पेंशन|पेन्शन|पैंशन|वृद्धावस्था|बु[ढ़ढ]़?ापा|\bpension\b|दूसरी वाली|dusri wali/u;
 const pmKisan = /(?:पी\s*एम|प्रधानमंत्री|\bpm)\s*(?:किसान|kisan)|पहली वाली|pehli wali/u;
-const state = /मध्य\s*प्रदेश|मध(?:्य)?प्रदेश|एम\s*पी|\bm\s*p\b|\bmadhya\s*pradesh\b/u;
+const state = /(?:मध्य|मद्द्य)\s*प्रदेश|मध(?:्य)?प्रदेश|एम\s*पी|\bm\s*p\b|\bmadhya\s*pradesh\b/u;
 const ageContext = /उम्र|उमर|आयु|साल|वर्ष|\b(?:age|years?|saal|umar|umr)\b/u;
 
 function extractAge(words: string[]): number | undefined {
@@ -72,11 +72,12 @@ export function extractLocally(session: TurnSession, transcript: string): Extrac
     patch[question] = null;
     return result;
   }
-  const bplMention = /बी\s*पी\s*एल|\bb\s*p\s*l\b|गरीबी रेखा/u.test(text);
-  if (bplMention && unknown.test(text)) patch.bpl = null;
-  else if (bplMention && !/\?|क्या|चाहिए|जरूरी|ज़रूरी|should/u.test(transcript) &&
-      /(?:^| )(?:है|हैं|हू[ँं]|हूँ|हूं|नहीं|नही|haan|nahi|yes|no)(?: |$)|\b(?:we are|we.re|my family is|on the list)\b/u.test(text)) {
-    patch.bpl = !denied.test(text);
+  const bplPattern = /बी\s*पी\s*एल|भी\s*पील|\bb\s*p\s*l\b|गरीबी रेखा/u;
+  const bplClause = transcript.split(/[।,.!?]/u).find((clause) => bplPattern.test(clause.toLowerCase()));
+  if (bplClause && unknown.test(bplClause.toLowerCase())) patch.bpl = null;
+  else if (bplClause && !/\?|क्या|चाहिए|जरूरी|ज़रूरी|should/u.test(transcript) &&
+      /(?:^| )(?:है|हैं|हू[ँं]|हूँ|हूं|नहीं|नही|haan|nahi|yes|no)(?: |$)|\b(?:we are|we.re|my family is|on the list)\b/u.test(bplClause.trim().toLowerCase())) {
+    patch.bpl = !denied.test(bplClause.trim().toLowerCase());
   }
 
   const stateMatch = state.exec(text);

@@ -5,6 +5,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends espeak-ng \
     && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir --timeout 120 --retries 5 faster-whisper==1.2.1
 RUN python -c "from faster_whisper.utils import download_model; download_model('small', output_dir='/opt/whisper')"
+# faster-whisper 1.2.1 uses av.open(metadata_errors=...), which PyAV 19 removed.
+RUN pip install --no-cache-dir --timeout 120 --retries 5 --no-deps av==16.1.0
 COPY voice/server.py ./
 USER 65534:65534
 EXPOSE 8000
