@@ -2,6 +2,8 @@ import { respondToExtraction } from "../../../lib/conversation.ts";
 import { sessionSchema } from "../../../lib/validation.ts";
 import { extractTurn, ProviderError } from "../../../lib/gemini.ts";
 import { jsonError, sameOrigin } from "../../../lib/http.ts";
+import { extractLocally } from "../../../lib/local-extraction.ts";
+import { requestLocalVoice } from "../../../lib/local-voice.ts";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -20,7 +22,8 @@ export async function POST(request: Request) {
     const audio = form.get("audio");
     if (typeof text === "string" && text.trim() && audio instanceof File)
       return jsonError("एक बार में आवाज़ या लिखा हुआ संदेश भेजें।", 400);
-    let input;
+    const useGemini = Boolean(process.env.GEMINI_API_KEY);
+    let extracted;
     if (audio instanceof File) {
       const mimeType = audio.type.split(";")[0];
       if (
@@ -36,15 +39,27 @@ export async function POST(request: Request) {
         return jsonError("यह ऑडियो प्रकार स्वीकार नहीं है।", 415);
       if (audio.size < 100 || audio.size > 10 * 1024 * 1024)
         return jsonError("रिकॉर्डिंग खाली या बहुत बड़ी है। फिर कोशिश करें।", 400);
-      input = {
-        audio: Buffer.from(await audio.arrayBuffer()).toString("base64"),
-        mimeType,
-      };
+      const bytes = await audio.arrayBuffer();
+      if (useGemini) {
+        extracted = await extractTurn(session, {
+          audio: Buffer.from(bytes).toString("base64"),
+          mimeType,
+        });
+      } else {
+        const response = await requestLocalVoice("transcribe", bytes);
+        const { transcript } = await response.json();
+        if (typeof transcript !== "string" || transcript.length > 4000)
+          throw new ProviderError("स्थानीय आवाज़ सेवा का जवाब सही नहीं है।");
+        if (!transcript.trim())
+          return jsonError("आवाज़ साफ़ सुनाई नहीं दी। थोड़ा पास आकर दोबारा बोलें।", 422);
+        extracted = extractLocally(session, transcript);
+      }
     } else if (typeof text === "string" && text.trim() && text.length <= 4000) {
-      input = { text: text.trim() };
+      extracted = useGemini
+        ? await extractTurn(session, { text: text.trim() })
+        : extractLocally(session, text.trim());
     } else return jsonError("कुछ बोलें या अपना संदेश लिखें।", 400);
 
-    const extracted = await extractTurn(session, input);
     return Response.json(respondToExtraction(session, extracted), {
       headers: { "Cache-Control": "no-store" },
     });

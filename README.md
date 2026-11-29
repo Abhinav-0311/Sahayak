@@ -2,9 +2,23 @@
 
 Hindi and Hinglish voice conversations that help older adults in Madhya Pradesh prepare for government scheme applications.
 
-[Watch the Round 2 voice demo](https://youtu.be/g5j4Vt8qNKs)
+[Watch the Round 2 voice demo](https://youtu.be/bkGs37q-Xeo)
 
-## Run on a Windows PC
+## Run with Docker Compose
+
+From the repository root, with Docker Desktop or Docker Engine running:
+
+```sh
+docker compose up --build
+```
+
+Open http://127.0.0.1:3000 in Chrome or Edge and allow microphone access. The first build downloads dependencies and the multilingual Whisper small model. Once built, the default voice flow runs on CPU with no Gemini key, account, or cloud API. Use a machine with at least 4 GB available to Docker. Stop it with `docker compose down`.
+
+If port 3000 is occupied, set `SAHAYAK_PORT` before starting and open that port instead.
+
+Keyless mode is tuned for the Madhya Pradesh pension walkthrough below. It accepts spoken age corrections, Hindi confirmations, BPL answers, and checklist commands. Its speech and phrase matching are more limited than Gemini's. If a phrase misses, restate one fact or answer the current question with **हाँ**, **नहीं**, or **पता नहीं**.
+
+## Optional Gemini development mode
 
 Use Node.js 24 and Chrome or Edge.
 
@@ -42,13 +56,13 @@ Use a fictional applicant. For each spoken turn, click **बोलना शु�
 
 ## What works
 
-- Recorded Hindi/Hinglish audio goes to Gemini for transcription, explicit fact extraction, corrections, and intent.
+- Docker transcribes recordings locally with faster-whisper and extracts the supported facts and commands before evaluating the scheme rules. Optional Gemini mode uses server-side Gemini transcription and extraction.
 - TypeScript evaluates source-backed conditions for PM-KISAN and national IGNOAPS prerequisites. Unanswered facts stay unknown.
 - Spoken read-back asks for confirmation before the preparation summary becomes available.
 - Corrections reevaluate the assessment and clear a selection if its conditions no longer match.
-- A native Hindi voice is used when available. Otherwise, Gemini TTS generates Hindi speech through the same server-side key.
+- A browser Hindi voice is used when available. The app falls back to local eSpeak NG in Docker or to Gemini TTS in Gemini mode.
 - Repetition, explanations, one-question follow-ups, spoken checklist navigation, retry, text fallback, PDF download, and device file sharing when supported.
-- Conversation details stay in browser memory. Refreshing or clearing removes the session. Audio and prompts are sent to Google for processing. Free-tier usage is subject to Google's current data-use terms.
+- Conversation details stay in browser memory and recordings are processed in memory. Refreshing or clearing removes the session. Gemini mode sends audio and prompts to Google for processing under its applicable terms.
 
 ## Scope and sources
 
@@ -73,7 +87,7 @@ npm run typecheck
 npm run build
 ```
 
-The tests cover missing answers, exclusion rules, age boundaries, corrections, confirmation, and Hindi PDF generation. The recording demonstrates the voice flow with a fictional applicant.
+The tests cover missing answers, exclusion rules, age boundaries, corrections, confirmation, and Hindi PDF generation. The recording demonstrates the same voice flow with a fictional applicant using Gemini mode.
 
 Free-tier limits can interrupt speech or understanding. Errors retain the confirmed conversation and allow a retry. This prototype binds to localhost and has no multi-user authentication or shared-session persistence.
 

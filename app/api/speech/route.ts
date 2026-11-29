@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { callGemini, ProviderError } from "../../../lib/gemini.ts";
 import { jsonError, sameOrigin } from "../../../lib/http.ts";
+import { requestLocalVoice } from "../../../lib/local-voice.ts";
 
 export const runtime = "nodejs";
 export async function POST(request: Request) {
@@ -12,6 +13,12 @@ export async function POST(request: Request) {
       .object({ text: z.string().trim().min(1).max(1800) })
       .strict()
       .parse(await request.json());
+    if (!process.env.GEMINI_API_KEY) {
+      const response = await requestLocalVoice("speak", text);
+      return new Response(response.body, {
+        headers: { "Content-Type": "audio/wav", "Cache-Control": "no-store" },
+      });
+    }
     const result = await callGemini("gemini-2.5-flash-preview-tts", {
       contents: [
         {

@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    environment:
+      LOCAL_VOICE_URL: http://voice:8000
+    ports:
+      - "127.0.0.1:${SAHAYAK_PORT:-3000}:3000"
+    depends_on:
+      voice:
+        condition: service_healthy
+
+  voice:
+    build:
+      context: .
+      dockerfile: voice/Dockerfile
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 6

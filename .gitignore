@@ -7,3 +7,5 @@ next-env.d.ts
 *.tsbuildinfo
 .superpowers/
 test-results/
+output/pdf/
+tmp/pdfs/
